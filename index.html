@@ -935,6 +935,8 @@ footer a { color: var(--white); }
       </fieldset>
       <label class="ctwhen" hidden>Good days and times for a call<input name="when" placeholder="For example, weekday evenings, Eastern time"></label>
       <label>Your message<textarea name="message" rows="4" placeholder="What's on your mind?"></textarea></label>
+      <label style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">Leave this blank<input name="company" id="cform-hp" tabindex="-1" autocomplete="off"></label>
+      <input type="hidden" name="ts" id="cform-ts">
       <p class="ipriv">Only Jess and Aleisha read this. <a href="privacy.html">Privacy Policy</a></p>
       <p class="ierr" id="cform-err" role="alert"></p>
       <button class="btn" type="submit">Send</button>
@@ -999,6 +1001,7 @@ var XHALE_FORM_URL = 'https://script.google.com/macros/s/AKfycbxsfRIDaK1o5S2aIn2
 (function(){
   var f=document.getElementById('cform'); if(!f) return;
   var when=f.querySelector('.ctwhen');
+  var tsField=document.getElementById('cform-ts'); if(tsField) tsField.value=Date.now();
   [].forEach.call(f.querySelectorAll('input[name=want]'),function(r){ r.addEventListener('change',function(){ when.hidden = f.want.value!=='call'; }); });
   f.addEventListener('submit',function(e){
     e.preventDefault();
@@ -1006,8 +1009,10 @@ var XHALE_FORM_URL = 'https://script.google.com/macros/s/AKfycbxsfRIDaK1o5S2aIn2
     if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Please add your name and a valid email so we can write back.'; (name?f.email:f.name).focus(); return; }
     err.textContent='';
     var data={type:'contact'}; new FormData(f).forEach(function(v,k){ data[k]=v; });
-    if (XHALE_FORM_URL) { try { fetch(XHALE_FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}); } catch(x){} }
+    var isBot = (f.company && f.company.value) || (tsField && Date.now()-parseInt(tsField.value||'0',10) < 2500);
     f.hidden=true; var t=document.getElementById('cform-thanks'); t.hidden=false; t.focus();
+    if (isBot) return;
+    if (XHALE_FORM_URL) { try { fetch(XHALE_FORM_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}); } catch(x){} }
   });
 })();
 </script>

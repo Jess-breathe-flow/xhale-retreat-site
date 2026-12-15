@@ -111,6 +111,8 @@ mark.ask { background:#FFE9A8; color:inherit; border-bottom:1px dashed #C9A23F; 
       </fieldset>
       <label>Phone <span class="opt">optional</span><input name="phone" type="tel" autocomplete="tel" placeholder="If you'd like us to connect personally"></label>
       <label>How did you hear about us?<select name="heard"><option value="">Choose one</option><option>Jess or Jess Breathe &amp; Flow</option><option>Aleisha or Build the Balance</option><option>A friend</option><option>Instagram</option><option>LinkedIn</option><option>Somewhere else</option></select></label>
+      <label style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">Leave this blank<input name="company" id="iform-hp" tabindex="-1" autocomplete="off"></label>
+      <input type="hidden" name="ts" id="iform-ts">
       <p class="ipriv">What you share here is read only by Jess and Aleisha. We'll never share it. <a href="privacy.html">Privacy Policy</a></p>
       <p class="ierr" id="iform-err" role="alert"></p>
       <button class="btn" type="submit">Send</button>
@@ -126,15 +128,18 @@ mark.ask { background:#FFE9A8; color:inherit; border-bottom:1px dashed #C9A23F; 
 var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxsfRIDaK1o5S2aIn2s6Wf8Dqi36lT6CFb6qo__S156D7VwsWQfHD-9blQZs19gjihouQ/exec';
 (function(){
   var f=document.getElementById('iform'); if(!f) return;
+  var tsField=document.getElementById('iform-ts'); if(tsField) tsField.value=Date.now();
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var err=document.getElementById('iform-err'), first=f.first.value.trim(), email=f.email.value.trim();
     if(!first||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Please add your first name and a valid email so we can reach you.'; (first?f.email:f.first).focus(); return; }
     err.textContent='';
     var data={}; new FormData(f).forEach(function(v,k){ data[k]=v; });
+    var isBot = (f.company && f.company.value) || (tsField && Date.now()-parseInt(tsField.value||'0',10) < 2500);
+    f.hidden=true; var t=document.getElementById('iform-thanks'); t.hidden=false; t.focus();
+    if (isBot) return;
     window.dispatchEvent(new CustomEvent('xhale-interest',{detail:data}));
     if (SHEET_URL) { try { fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }); } catch (x) {} }
-    f.hidden=true; var t=document.getElementById('iform-thanks'); t.hidden=false; t.focus();
   });
 })();
 </script>
